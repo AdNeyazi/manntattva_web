@@ -14,7 +14,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  // Only "loading" if there is a saved token to verify.
+  // Only "loading" if there is a saved token to verify
   const [loading, setLoading] = useState<boolean>(() => Boolean(tokenStore.get()));
 
   // On first load: if a token is saved, ask the server who we are.
