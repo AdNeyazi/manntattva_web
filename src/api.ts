@@ -1,5 +1,7 @@
-const BASE: string = import.meta.env.VITE_API_URL || "http://localhost:3000";
-const TOKEN_KEY = "mt_token";
+const BASE: string = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:3000" : "");
+if (!BASE && !import.meta.env.DEV) {
+  throw new Error("VITE_API_URL was not set when this site was built.");
+}const TOKEN_KEY = "mt_token";
 
 // ---------- Types ----------
 export type Role = "end_user" | "counsellor" | "admin";

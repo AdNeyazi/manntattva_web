@@ -62,7 +62,7 @@ export default function Navbar() {
       <div className="nav-inner">
         <Link className="logo" to="/" onClick={() => setMenuOpen(false)}>
         <img
-            src="/Manntattva Brain Network Logo.png"
+            src="/manntatva_logo_transparent.png"
             alt="Manntattva"
             className="navbar-logo"
           />

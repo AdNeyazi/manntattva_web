@@ -1,10 +1,11 @@
+import Home from "./pages/Home";
+import About from "./pages/About";
 import { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import SiteFooter from "./components/SiteFooter";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import AdminLayout from "./admin/AdminLayout";
-import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
@@ -53,6 +54,8 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
         <Route path="/counsellors" element={<Counsellors />} />
         <Route path="/verify" element={<Verify />} />
         <Route path="/blogs" element={<Blogs />} />
