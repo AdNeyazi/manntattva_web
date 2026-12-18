@@ -167,6 +167,7 @@ export default function Dashboard() {
   const [busyId, setBusyId] = useState<number | null>(null);
 
   const [reloadKey, setReloadKey] = useState(0);
+  // Frozen once per mount so "upcoming" is stable across re-renders (and render stays pure).
   const [now] = useState(() => Date.now());
 
   useEffect(() => {

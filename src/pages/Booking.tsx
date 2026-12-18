@@ -17,7 +17,6 @@ import {
   loadBookingDraft,
   pickSlotFromDraft,
   saveBookingDraft,
-  type BookingDraftGender,
   type BookingDraftStep,
 } from "../lib/bookingDraft";
 import { offeredSessions, previewItems } from "../lib/counsellor";
@@ -80,17 +79,6 @@ function initialField(
   return pick(draft!);
 }
 
-function initialGender(
-  routeSlug: string | undefined,
-  rescheduleId: number | null,
-  isHub: boolean,
-): "female" | "male" | "other" {
-  const draft = loadBookingDraft(bookingDraftKey(routeSlug, rescheduleId));
-  if (!draftMatches(draft, routeSlug, rescheduleId, isHub)) return "female";
-  const g = draft!.gender;
-  return g === "male" || g === "other" ? g : "female";
-}
-
 export default function Booking() {
   const { slug: routeSlug } = useParams<{ slug?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -103,6 +91,8 @@ export default function Booking() {
   const [step, setStep] = useState<Step>(() => initialStep(routeSlug, rescheduleId, isHub));
   const topic = topicFromSegment(searchParams.get("segment"));
   const [roster, setRoster] = useState<CounsellorSummary[]>([]);
+  // The loaded counsellor is stored together with the slug it belongs to, so "loading" and
+  // "error" are derived from the current URL instead of being set inside effects.
   const [detailResult, setDetailResult] = useState<DetailResult | null>(null);
   const [detailRefresh, setDetailRefresh] = useState(0);
   const [rosterError, setRosterError] = useState<string | null>(null);
@@ -114,12 +104,8 @@ export default function Booking() {
     initialField(routeSlug, rescheduleId, isHub, (d) => d.selectedTime ?? "", "") || null,
   );
   const [note, setNote] = useState(() => initialField(routeSlug, rescheduleId, isHub, (d) => d.note));
-  const [phone, setPhone] = useState(
-    () => initialField(routeSlug, rescheduleId, isHub, (d) => d.phone) || (user?.phone ?? ""),
-  );
-  const [age, setAge] = useState(() => initialField(routeSlug, rescheduleId, isHub, (d) => d.age));
-  const [gender, setGender] = useState<BookingDraftGender>(() => initialGender(routeSlug, rescheduleId, isHub));
   const [currentBooking, setCurrentBooking] = useState<Appointment | null>(null);
+  const [rescheduleError, setRescheduleError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [confirmed, setConfirmed] = useState<Appointment | null>(null);
@@ -190,7 +176,11 @@ export default function Booking() {
         setCurrentBooking(found);
         if (found?.note) setNote((prev) => prev || found.note!);
       })
-      .catch(() => {
+      .catch((err) => {
+        if (!cancelled) {
+          setRescheduleError(errorMessages(err, "Could not load current session details")[0] ??
+            "Could not load current session details.");
+        }
       });
     return () => {
       cancelled = true;
@@ -244,9 +234,6 @@ export default function Booking() {
         selectedDate: null,
         selectedTime: null,
         note,
-        phone,
-        age,
-        gender,
       });
       return;
     }
@@ -259,20 +246,14 @@ export default function Booking() {
       selectedDate,
       selectedTime,
       note,
-      phone,
-      age,
-      gender,
     });
   }, [
     activeSlug,
-    age,
     confirmed,
     counsellor?.slug,
     draftKey,
-    gender,
     isHub,
     note,
-    phone,
     rescheduleId,
     selectedDate,
     selectedTime,
@@ -506,6 +487,12 @@ export default function Booking() {
           </div>
         )}
 
+        {rescheduleError && (
+          <div className="form-error" role="alert" style={{ marginBottom: 16 }}>
+            {rescheduleError}
+          </div>
+        )}
+
         {rescheduleId && currentBooking && (
           <p className="book-note" role="status">
             Your current session: <b>{formatSessionWhen(currentBooking.starts_at, currentBooking.timezone)}</b> with{" "}
@@ -732,37 +719,11 @@ export default function Booking() {
 
         {step === 2 && counsellor && (
           <div className="book-panel book-panel--step">
-            <h2>Tell us a little about you</h2>
+            <h2>Anything you would like your counsellor to know?</h2>
             <p className="book-note" style={{ marginTop: 0, marginBottom: 16 }}>
-              Signed in as <b>{user?.full_name}</b> ({user?.email}). Extra fields help your counsellor prepare; only your
-              session note is sent to our server today.
+              Signed in as <b>{user?.full_name}</b> ({user?.email}). Your note is shared only with your counsellor.
             </p>
             <form className="book-form" onSubmit={(e) => { e.preventDefault(); setStep(3); }}>
-              <div className="book-row book-row--contact">
-                <label>
-                  Mobile number
-                  <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 …" inputMode="tel" />
-                </label>
-                <label>
-                  Age
-                  <input value={age} onChange={(e) => setAge(e.target.value)} placeholder="25" inputMode="numeric" />
-                </label>
-              </div>
-              <label>
-                Gender
-                <div className="book-toggle" role="group" aria-label="Gender">
-                  {(["female", "male", "other"] as const).map((g) => (
-                    <button
-                      key={g}
-                      type="button"
-                      aria-pressed={gender === g}
-                      onClick={() => setGender(g)}
-                    >
-                      {g === "other" ? "Other" : g.charAt(0).toUpperCase() + g.slice(1)}
-                    </button>
-                  ))}
-                </div>
-              </label>
               <label>
                 What would you like to focus on? (saved as session note)
                 <textarea
