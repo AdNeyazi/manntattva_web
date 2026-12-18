@@ -7,6 +7,20 @@ export default function AdminAppointments() {
   const [items, setItems] = useState<Appointment[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [busyId, setBusyId] = useState<number | null>(null);
+
+  async function setPayment(id: number, value: "unpaid" | "paid" | "waived") {
+    setBusyId(id);
+    setError(null);
+    try {
+      const { appointment } = await api.admin.appointments.setPayment(id, value);
+      setItems((list) => (list ?? []).map((a) => (a.id === id ? appointment : a)));
+    } catch (err) {
+      setError(errorMessages(err, "Could not update the payment status")[0]);
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   useEffect(() => {
     api.appointments
@@ -90,7 +104,18 @@ export default function AdminAppointments() {
                       <span className="dash-tag">{a.status.replace("_", " ")}</span>
                     </td>
                     <td>
-                      <span className="dash-tag dash-tag--mode">{a.payment_status.replace("_", " ")}</span>
+                      <select
+                        aria-label={`Payment status for appointment ${a.id}`}
+                        value={a.payment_status}
+                        disabled={busyId === a.id}
+                        onChange={(e) =>
+                          void setPayment(a.id, e.target.value as "unpaid" | "paid" | "waived")
+                        }
+                      >
+                        <option value="unpaid">Unpaid</option>
+                        <option value="paid">Paid</option>
+                        <option value="waived">Waived</option>
+                      </select>
                     </td>
                     <td className="admin-appt-note">{a.note ? a.note : "—"}</td>
                     <td className="admin-appt-link">

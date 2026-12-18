@@ -2,24 +2,28 @@
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
   min-height: calc(100vh - 72px);
+  align-items: stretch;
   background: var(--ivory);
 }
 
 .admin-side {
   position: sticky;
   top: 72px;
-  align-self: start;
-  max-height: calc(100vh - 72px);
+  align-self: stretch;
+  min-height: calc(100vh - 72px);
+  height: 100%;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   padding: 24px 16px 32px;
   background: var(--night-sky);
   color: var(--on-dark);
-  border-right: 1px solid rgba(233, 230, 255, 0.1);
+  border-right: 1px solid rgba(251, 246, 236, 0.1);
 }
 
 .admin-side-head {
   padding: 0 10px 20px;
-  border-bottom: 1px solid rgba(233, 230, 255, 0.12);
+  border-bottom: 1px solid rgba(251, 246, 236, 0.12);
   margin-bottom: 16px;
 }
 
@@ -40,6 +44,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  flex: 1;
 }
 
 .admin-side-link {
@@ -62,7 +67,7 @@
 }
 
 .admin-side-link:hover {
-  background: rgba(233, 230, 255, 0.1);
+  background: rgba(251, 246, 236, 0.1);
   color: #fff;
 }
 
@@ -79,7 +84,7 @@
 .admin-side-foot {
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid rgba(233, 230, 255, 0.12);
+  border-top: 1px solid rgba(251, 246, 236, 0.12);
   display: grid;
   gap: 8px;
 }
@@ -94,7 +99,7 @@
 
 .admin-side-foot a:hover {
   color: #fff;
-  background: rgba(233, 230, 255, 0.1);
+  background: rgba(251, 246, 236, 0.1);
 }
 
 .admin-main {
@@ -128,7 +133,7 @@
   border: 1px solid var(--lavender-100);
   border-radius: 22px;
   padding: 20px 22px;
-  box-shadow: 0 10px 28px rgba(30, 26, 92, 0.06);
+  box-shadow: 0 10px 28px rgba(58, 42, 24, 0.06);
   margin-bottom: 18px;
 }
 
@@ -151,7 +156,7 @@
   border: 1px solid var(--lavender-100);
   border-radius: 18px;
   padding: 16px 18px;
-  box-shadow: 0 8px 22px rgba(30, 26, 92, 0.05);
+  box-shadow: 0 8px 22px rgba(58, 42, 24, 0.05);
 }
 
 .admin-kpi b {
@@ -208,6 +213,22 @@
   font-weight: 700;
   color: var(--night-800);
   text-align: right;
+}
+
+.admin-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-chart {
+  min-height: 260px;
+}
+
+@media (max-width: 960px) {
+  .admin-chart-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .admin-soon {
@@ -442,7 +463,8 @@
   .admin-side {
     position: relative;
     top: 0;
-    max-height: none;
+    min-height: 0;
+    height: auto;
     padding-bottom: 16px;
   }
 

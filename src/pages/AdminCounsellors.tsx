@@ -130,7 +130,7 @@ export default function AdminCounsellors() {
         <div className="admin-grid">
           <label>Full name<input required value={form.full_name} onChange={(e) => set("full_name")(e.target.value)} /></label>
           <label>Email<input required type="email" value={form.email} onChange={(e) => set("email")(e.target.value)} /></label>
-          <label>First password<input required minLength={6} type="text" value={form.password} onChange={(e) => set("password")(e.target.value)} /></label>
+          <label>First password<input required minLength={8} type="text" value={form.password} onChange={(e) => set("password")(e.target.value)} /></label>
           <label>Designation<input value={form.designation} onChange={(e) => set("designation")(e.target.value)} /></label>
         </div>
         <button type="submit" className="btn btn-indigo" disabled={busy}>{busy ? "Creating…" : "Create counsellor"}</button>

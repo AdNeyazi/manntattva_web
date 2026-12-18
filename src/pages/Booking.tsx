@@ -104,6 +104,8 @@ export default function Booking() {
     initialField(routeSlug, rescheduleId, isHub, (d) => d.selectedTime ?? "", "") || null,
   );
   const [note, setNote] = useState(() => initialField(routeSlug, rescheduleId, isHub, (d) => d.note));
+  const [currentBooking, setCurrentBooking] = useState<Appointment | null>(null);
+  const [rescheduleError, setRescheduleError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [confirmed, setConfirmed] = useState<Appointment | null>(null);
@@ -162,6 +164,28 @@ export default function Booking() {
       cancelled = true;
     };
   }, [isHub]);
+
+  useEffect(() => {
+    if (!rescheduleId) return;
+    let cancelled = false;
+    api.appointments
+      .list()
+      .then(({ appointments }) => {
+        if (cancelled) return;
+        const found = appointments.find((a) => a.id === rescheduleId) ?? null;
+        setCurrentBooking(found);
+        if (found?.note) setNote((prev) => prev || found.note!);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setRescheduleError(errorMessages(err, "Could not load current session details")[0] ??
+            "Could not load current session details.");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [rescheduleId]);
 
   useEffect(() => {
     if (!activeSlug) return;
@@ -461,6 +485,19 @@ export default function Booking() {
           <div className="form-error" role="alert" style={{ marginBottom: 16 }}>
             {rosterError}
           </div>
+        )}
+
+        {rescheduleError && (
+          <div className="form-error" role="alert" style={{ marginBottom: 16 }}>
+            {rescheduleError}
+          </div>
+        )}
+
+        {rescheduleId && currentBooking && (
+          <p className="book-note" role="status">
+            Your current session: <b>{formatSessionWhen(currentBooking.starts_at, currentBooking.timezone)}</b> with{" "}
+            {currentBooking.counsellor.full_name}. Pick a new time below.
+          </p>
         )}
 
         {step === 1 && formErrors.length > 0 && (
