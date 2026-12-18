@@ -7,18 +7,20 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>;
   signup: (fields: SignupFields) => Promise<void>;
   logout: () => Promise<void>;
+  replaceUser: (user: User) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  // Only "loading" if there is a saved token to verify.
+  // Only "loading" if there is a saved token to verify
   const [loading, setLoading] = useState<boolean>(() => Boolean(tokenStore.get()));
 
   // On first load: if a token is saved, ask the server who we are.
   useEffect(() => {
-    if (!tokenStore.get()) return;
+    const token = tokenStore.get();
+    if (!token) return;
     api
       .me()
       .then((d) => setUser(d.user))
@@ -42,8 +44,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  const replaceUser = useCallback((next: User) => setUser(next), []);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, signup, logout, replaceUser }}>
       {children}
     </AuthContext.Provider>
   );

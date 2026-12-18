@@ -59,8 +59,8 @@ export default function Signup() {
             <input type="tel" autoComplete="tel-national" value={form.phone} onChange={set("phone")} />
           </label>
         </div>
-        <label>Password (min 6 characters)
-          <input type="password" required minLength={6} autoComplete="new-password" value={form.password} onChange={set("password")} />
+        <label>Password (min 8 characters)
+  <input type="password" required minLength={8} autoComplete="new-password" value={form.password} onChange={set("password")} />
         </label>
         <label>Confirm password
           <input type="password" required autoComplete="new-password" value={form.password_confirmation} onChange={set("password_confirmation")} />

@@ -1,7 +1,9 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { api, type CounsellorSummary } from "../api";
 import { useAuth } from "../auth/AuthContext";
+import CounsellorCard from "../components/CounsellorCard";
 import { Mandala, Stars } from "../components/Decor";
-import Footer from "../components/Footer";
 
 // Simple line icons: each icon is a list of SVG path strings (24x24 grid).
 const ICONS = {
@@ -47,16 +49,9 @@ const PILLARS: { icon: IconName; title: string; text: string }[] = [
 
 const SERVICES: { icon: IconName; title: string; text: string; to?: string; cta?: string }[] = [
   { icon: "chat", title: "Talk to a Counsellor", text: "Audio or video sessions with certified counsellors, matched to your need and language.", to: "/signup", cta: "Get started" },
-  { icon: "book", title: "Courses", text: "Karmic Counselling courses, recorded and offline, including a diploma with Jain University." },
-  { icon: "calendar", title: "Workshops & Events", text: "Webinars, workshops, retreats and festivals, online and in person." },
-  { icon: "smile", title: "Free Mind Check", text: "A short self-assessment to help you understand where you are today." },
-];
-
-const COUNSELLORS = [
-  { name: "Puja Jain", role: "Senior Psychologist & Research Lead", focus: "Couples therapy · Trauma recovery · Conflict resolution" },
-  { name: "Chinmai Hemanth", role: "Psychologist & Educator", focus: "Clinical hypnosis · Yogic wisdom · Positive psychology" },
-  { name: "Saundaryima Malviya", role: "Counselling Psychologist", focus: "Cognitive reframing · Anxiety · Inner resilience" },
-  { name: "Maithili Nargund", role: "Counselling Psychologist, REBT certified", focus: "Cognitive restructuring · Youth empowerment" },
+  { icon: "book", title: "Insights", text: "Articles from verified counsellors, published after review by the Manntattva team.", to: "/blogs", cta: "Read articles" },
+  { icon: "calendar", title: "Workshops & Events", text: "Webinars, workshops, retreats and festivals, online and in person.", to: "/events", cta: "See events" },
+  { icon: "smile", title: "Verify a counsellor", text: "Confirm a karmic counsellor by their unique Manntattva registration ID.", to: "/verify", cta: "Verify ID" },
 ];
 
 const STEPS = [
@@ -65,12 +60,18 @@ const STEPS = [
   { n: "3", title: "Book and begin", text: "Pick a time, choose phone or video, and start your session." },
 ];
 
-const initials = (name: string) =>
-  name.split(" ").map((p) => p[0]).slice(0, 2).join("");
-
 export default function Home() {
   const { user } = useAuth();
-  const primaryTo = user ? "/dashboard" : "/signup";
+  const primaryTo = user?.role === "counsellor" ? "/my" : user ? "/dashboard" : "/signup";
+
+  const [team, setTeam] = useState<CounsellorSummary[] | null>(null);
+
+  useEffect(() => {
+    api.counsellors
+      .list({ limit: 4 })
+      .then((d) => setTeam(d.counsellors))
+      .catch(() => setTeam([]));
+  }, []);
 
   return (
     <>
@@ -89,7 +90,7 @@ export default function Home() {
             </p>
             <div className="cta">
               <Link className="btn btn-gold" to={primaryTo}>Talk to a Counsellor</Link>
-              <Link className="btn btn-ghost" to="/#services">Explore Services</Link>
+              <Link className="btn btn-outline" to="/#services">Explore Services</Link>
             </div>
             <ul className="chips">
               <li>100% Confidential</li>
@@ -162,16 +163,19 @@ export default function Home() {
             <h2>Meet your counsellors</h2>
             <p>Trained psychologists who blend clinical precision with a compassionate presence.</p>
           </div>
-          <div className="grid-4">
-            {COUNSELLORS.map((c) => (
-              <article className="card person" key={c.name}>
-                <span className="avatar" aria-hidden="true">{initials(c.name)}</span>
-                <h3>{c.name}</h3>
-                <p className="person-role">{c.role}</p>
-                <p className="person-focus">{c.focus}</p>
-              </article>
-            ))}
-          </div>
+          {team !== null && team.length === 0 && (
+            <p className="muted-center">Our counsellor profiles are coming soon.</p>
+          )}
+          {team !== null && team.length > 0 && (
+            <>
+              <div className="counsellor-grid">
+                {team.map((c) => <CounsellorCard key={c.id} c={c} />)}
+              </div>
+              <div className="center-cta center-cta--light">
+                <Link className="btn btn-indigo" to="/counsellors">See all counsellors</Link>
+              </div>
+            </>
+          )}
         </div>
       </section>
 
@@ -197,8 +201,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <Footer />
     </>
   );
 }
