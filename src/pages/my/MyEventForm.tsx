@@ -15,6 +15,7 @@ function defaultTimes(): Pick<EventInput, "starts_at" | "ends_at"> {
 
 const EMPTY: EventInput = {
   title: "",
+  excerpt: "",
   body: "",
   kind: "workshop",
   mode: "online",
@@ -28,6 +29,8 @@ export default function MyEventForm() {
   const navigate = useNavigate();
   const editing = Boolean(id);
   const [form, setForm] = useState<EventInput>(EMPTY);
+  const [coverImage, setCoverImage] = useState<File | null>(null);
+  const [currentCoverUrl, setCurrentCoverUrl] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
 
@@ -38,6 +41,7 @@ export default function MyEventForm() {
         const e = d.event;
         setForm({
           title: e.title,
+          excerpt: e.excerpt ?? "",
           body: e.body,
           kind: e.kind,
           mode: e.mode,
@@ -46,6 +50,7 @@ export default function MyEventForm() {
           starts_at: e.starts_at,
           ends_at: e.ends_at,
         });
+        setCurrentCoverUrl(e.cover_image_url ?? null);
       })
       .catch((err) => setErrors(errorMessages(err, "Could not load event")));
   }, [id]);
@@ -55,8 +60,9 @@ export default function MyEventForm() {
     setBusy(true);
     setErrors([]);
     try {
-      if (editing && id) await api.myEvents.update(Number(id), form);
-      else await api.myEvents.create(form);
+      const values = { ...form, ...(coverImage ? { cover_image: coverImage } : {}) };
+      if (editing && id) await api.myEvents.update(Number(id), values);
+      else await api.myEvents.create(values);
       navigate("/my/events");
     } catch (err) {
       setErrors(errorMessages(err, "Could not save event"));
@@ -75,6 +81,30 @@ export default function MyEventForm() {
       <form className="card form form-wide" onSubmit={onSubmit}>
         {errors.length > 0 && <div className="form-error" role="alert">{errors.map((m) => <div key={m}>{m}</div>)}</div>}
         <label>Title<input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label>
+        <label>
+          Short summary
+          <textarea
+            rows={2}
+            maxLength={280}
+            placeholder="Shown on the public event page"
+            value={form.excerpt}
+            onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
+          />
+        </label>
+        <fieldset className="blog-cover-field">
+          <legend>Cover image</legend>
+          {currentCoverUrl && !coverImage && (
+            <img className="blog-cover-preview" src={currentCoverUrl} alt="Current event cover" />
+          )}
+          <label>
+            {coverImage ? `Selected: ${coverImage.name}` : currentCoverUrl ? "Choose a new cover image" : "Choose a cover image (optional)"}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => setCoverImage(e.target.files?.[0] ?? null)}
+            />
+          </label>
+        </fieldset>
         <div className="entry-pair">
           <label>
             Type

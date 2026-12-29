@@ -31,6 +31,28 @@ export function formatWhen(iso: string): string {
   }).format(new Date(iso));
 }
 
+export function formatEventDuration(startsAt: string, endsAt: string): string {
+  const ms = new Date(endsAt).getTime() - new Date(startsAt).getTime();
+  if (!Number.isFinite(ms) || ms <= 0) return "";
+  const totalMinutes = Math.round(ms / 60_000);
+  if (totalMinutes < 60) return totalMinutes === 1 ? "1 min" : `${totalMinutes} min`;
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (hours < 24) {
+    if (minutes === 0) return hours === 1 ? "1 hour" : `${hours} hours`;
+    return `${hours}h ${minutes}m`;
+  }
+  const days = Math.round(hours / 24);
+  return days === 1 ? "1 day" : `${days} days`;
+}
+
+export function bodyParagraphs(body: string): string[] {
+  return body
+    .split(/\n\s*\n/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
 export function toLocalInput(iso?: string | null): string {
   if (!iso) return "";
   const d = new Date(iso);
