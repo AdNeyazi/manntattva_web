@@ -1,18 +1,20 @@
 .admin-shell {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
-  min-height: calc(100vh - 72px);
-  align-items: stretch;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
   background: var(--ivory);
 }
 
 .admin-side {
   position: sticky;
-  top: 72px;
-  align-self: stretch;
-  min-height: calc(100vh - 72px);
-  height: 100%;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  max-height: 100vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   padding: 24px 16px 32px;
@@ -105,6 +107,10 @@
 .admin-main {
   padding: 28px 28px 64px;
   min-width: 0;
+  height: 100vh;
+  max-height: 100vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .admin-page-head {
@@ -373,6 +379,120 @@
   padding-top: 4px;
 }
 
+.admin-form-hint {
+  margin: -6px 0 14px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.admin-check {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.admin-check input {
+  width: auto;
+  margin: 0;
+}
+
+.admin-grid--compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 12px;
+}
+
+.admin-event-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-event-reg {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--lavender-100);
+}
+
+.admin-event-reg h4 {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  color: var(--night-800);
+}
+
+button.linkish {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--gold-600);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+button.linkish:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: rgba(12, 22, 20, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.admin-modal__dialog {
+  width: min(720px, 100%);
+  max-height: min(90vh, 900px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 24px 26px;
+  background: #fff;
+  border: 1px solid var(--lavender-100);
+  border-radius: 22px;
+  box-shadow: 0 28px 64px rgba(18, 36, 32, 0.22);
+}
+
+.admin-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.admin-modal__head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  color: var(--night-800);
+}
+
+.admin-modal__close {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--lavender-100);
+  color: var(--night-800);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.admin-modal__close:hover {
+  background: var(--lavender-300);
+}
+
 /* Appointments table */
 .admin-panel--toolbar {
   display: flex;
@@ -458,14 +578,24 @@
 @media (max-width: 960px) {
   .admin-shell {
     grid-template-columns: 1fr;
+    height: auto;
+    max-height: none;
+    overflow: visible;
   }
 
   .admin-side {
     position: relative;
     top: 0;
-    min-height: 0;
     height: auto;
+    max-height: none;
+    overflow: visible;
     padding-bottom: 16px;
+  }
+
+  .admin-main {
+    height: auto;
+    max-height: none;
+    overflow: visible;
   }
 
   .admin-side-nav {

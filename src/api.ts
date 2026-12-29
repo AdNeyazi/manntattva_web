@@ -206,7 +206,9 @@ export interface PublicEvent {
   id: number;
   slug: string;
   title: string;
+  excerpt: string;
   body: string;
+  cover_image_url: string | null;
   kind: EventKind;
   mode: EventMode;
   location: string | null;
@@ -214,6 +216,10 @@ export interface PublicEvent {
   starts_at: string;
   ends_at: string;
   published_at: string | null;
+  registration_open: boolean;
+  fee_rupees: number | null;
+  upi_id: string | null;
+  payment_qr_url: string | null;
   author: ContentAuthor;
 }
 
@@ -228,6 +234,7 @@ export interface OwnerBlog extends Omit<PublicBlog, "excerpt"> {
 }
 
 export interface OwnerEvent extends PublicEvent {
+  counsellor_id: number;
   status: ContentStatus;
   reviewer_note: string | null;
   submitted_at: string | null;
@@ -245,6 +252,7 @@ export interface BlogInput {
 
 export interface EventInput {
   title: string;
+  excerpt: string;
   body: string;
   kind: EventKind;
   mode: EventMode;
@@ -252,6 +260,30 @@ export interface EventInput {
   meeting_url: string;
   starts_at: string;
   ends_at: string;
+  cover_image?: File;
+}
+
+export type EventRegistrationStatus = "pending" | "verified" | "rejected";
+
+export interface AdminEventRegistration {
+  id: number;
+  event: { id: number; slug: string; title: string; fee_rupees: number | null };
+  name: string;
+  email: string;
+  phone: string;
+  class_name: string | null;
+  school_name: string | null;
+  status: EventRegistrationStatus;
+  reviewer_note: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  has_screenshot: boolean;
+}
+
+export interface EventRegistrationSettings {
+  registration_open: boolean;
+  fee_rupees: number | "";
+  upi_id: string;
 }
 
 export interface VerifyResult {
@@ -321,6 +353,22 @@ function blogForm(values: BlogInput): FormData {
   form.append("blog[excerpt]", values.excerpt);
   form.append("blog[body]", values.body);
   if (values.cover_image) form.append("blog[cover_image]", values.cover_image);
+  return form;
+}
+
+function eventForm(values: EventInput & { counsellor_id?: number }): FormData {
+  const form = new FormData();
+  form.append("event[title]", values.title);
+  form.append("event[excerpt]", values.excerpt);
+  form.append("event[body]", values.body);
+  form.append("event[kind]", values.kind);
+  form.append("event[mode]", values.mode);
+  form.append("event[location]", values.location);
+  form.append("event[meeting_url]", values.meeting_url);
+  form.append("event[starts_at]", values.starts_at);
+  form.append("event[ends_at]", values.ends_at);
+  if (values.counsellor_id) form.append("event[counsellor_id]", String(values.counsellor_id));
+  if (values.cover_image) form.append("event[cover_image]", values.cover_image);
   return form;
 }
 
@@ -413,6 +461,11 @@ export const api = {
     list: (scope?: "upcoming" | "past") =>
       request<{ events: PublicEvent[] }>(`/api/v1/events${scope === "past" ? "?scope=past" : ""}`),
     get: (slug: string) => request<{ event: PublicEvent }>(`/api/v1/events/${encodeURIComponent(slug)}`),
+    register: (slug: string, form: FormData) =>
+      request<{ registration: { id?: number; status: string } }>(
+        `/api/v1/events/${encodeURIComponent(slug)}/registrations`,
+        { method: "POST", form },
+      ),
   },
   lookups: {
     languages: () => request<{ languages: Option[] }>("/api/v1/languages"),
@@ -478,9 +531,9 @@ export const api = {
     list: () => request<{ events: OwnerEvent[] }>("/api/v1/my/events"),
     get: (id: number) => request<{ event: OwnerEvent }>(`/api/v1/my/events/${id}`),
     create: (values: EventInput) =>
-      request<{ event: OwnerEvent }>("/api/v1/my/events", { method: "POST", body: { event: values } }),
+      request<{ event: OwnerEvent }>("/api/v1/my/events", { method: "POST", form: eventForm(values) }),
     update: (id: number, values: EventInput) =>
-      request<{ event: OwnerEvent }>(`/api/v1/my/events/${id}`, { method: "PATCH", body: { event: values } }),
+      request<{ event: OwnerEvent }>(`/api/v1/my/events/${id}`, { method: "PATCH", form: eventForm(values) }),
     destroy: (id: number) => request<null>(`/api/v1/my/events/${id}`, { method: "DELETE" }),
     submit: (id: number) =>
       request<{ event: OwnerEvent }>(`/api/v1/my/events/${id}/submit`, { method: "PATCH" }),
@@ -526,6 +579,10 @@ export const api = {
     events: {
       list: (status?: ContentStatus | "") =>
         request<{ items: OwnerEvent[] }>(`/api/v1/admin/events${status ? `?status=${status}` : ""}`),
+      create: (values: EventInput & { counsellor_id: number }) =>
+        request<{ item: OwnerEvent }>("/api/v1/admin/events", { method: "POST", form: eventForm(values) }),
+      update: (id: number, values: EventInput & { counsellor_id: number }) =>
+        request<{ item: OwnerEvent }>(`/api/v1/admin/events/${id}`, { method: "PATCH", form: eventForm(values) }),
       approve: (id: number) =>
         request<{ item: OwnerEvent }>(`/api/v1/admin/events/${id}/approve`, { method: "PATCH" }),
       reject: (id: number, reviewer_note: string) =>
@@ -533,6 +590,54 @@ export const api = {
           method: "PATCH",
           body: { reviewer_note },
         }),
+      registrationSettings: (id: number, values: EventRegistrationSettings) =>
+        request<{ item: OwnerEvent }>(`/api/v1/admin/events/${id}/registration_settings`, {
+          method: "PATCH",
+          body: {
+            event: {
+              registration_open: values.registration_open,
+              fee_rupees: values.fee_rupees === "" ? null : values.fee_rupees,
+              upi_id: values.upi_id || null,
+            },
+          },
+        }),
+      uploadPaymentQr: (id: number, file: File) => {
+        const form = new FormData();
+        form.append("payment_qr", file);
+        return request<{ item: OwnerEvent }>(`/api/v1/admin/events/${id}/payment_qr`, {
+          method: "PATCH",
+          form,
+        });
+      },
+      destroyPaymentQr: (id: number) =>
+        request<{ item: OwnerEvent }>(`/api/v1/admin/events/${id}/payment_qr`, { method: "DELETE" }),
+    },
+    eventRegistrations: {
+      list: (filters?: { event_id?: number; status?: EventRegistrationStatus | "" }) => {
+        const params = new URLSearchParams();
+        if (filters?.event_id) params.set("event_id", String(filters.event_id));
+        if (filters?.status) params.set("status", filters.status);
+        const query = params.toString();
+        return request<{ registrations: AdminEventRegistration[] }>(
+          `/api/v1/admin/event_registrations${query ? `?${query}` : ""}`,
+        );
+      },
+      update: (id: number, values: { status: EventRegistrationStatus; reviewer_note?: string }) =>
+        request<{ registration: AdminEventRegistration }>(`/api/v1/admin/event_registrations/${id}`, {
+          method: "PATCH",
+          body: { registration: values },
+        }),
+      openScreenshot: async (id: number) => {
+        const headers: Record<string, string> = { Accept: "*/*" };
+        const token = tokenStore.get();
+        if (token) headers.Authorization = `Bearer ${token}`;
+        const res = await fetch(`${BASE}/api/v1/admin/event_registrations/${id}/screenshot`, { headers });
+        if (!res.ok) throw new ApiError(["Could not open the payment screenshot"], res.status);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        window.open(url, "_blank", "noopener,noreferrer");
+        window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
     },
   },
 };

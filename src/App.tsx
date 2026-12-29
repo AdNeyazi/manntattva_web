@@ -18,6 +18,7 @@ import Blogs from "./pages/Blogs";
 import BlogDetail from "./pages/BlogDetail";
 import Events from "./pages/Events";
 import EventDetail from "./pages/EventDetail";
+import EventRegister from "./pages/EventRegister";
 import CounsellorLayout from "./counsellor/CounsellorLayout";
 import MyOverview from "./pages/my/MyOverview";
 import MyBlogs from "./pages/my/MyBlogs";
@@ -32,6 +33,7 @@ import AdminUsers from "./pages/admin/AdminUsers";
 import AdminLookups from "./pages/admin/AdminLookups";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminModeration from "./pages/admin/AdminModeration";
+import AdminEvents from "./pages/admin/AdminEvents";
 
 function ScrollToHash() {
   const { pathname, hash } = useLocation();
@@ -46,10 +48,13 @@ function ScrollToHash() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  const isAdmin = pathname.startsWith("/admin");
+
   return (
     <>
       <ScrollToHash />
-      <Navbar />
+      {!isAdmin && <Navbar />}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
@@ -62,6 +67,7 @@ export default function App() {
         <Route path="/blogs/:slug" element={<BlogDetail />} />
         <Route path="/events" element={<Events />} />
         <Route path="/events/:slug" element={<EventDetail />} />
+        <Route path="/events/:slug/register" element={<EventRegister />} />
         <Route
           path="/booking"
           element={<ProtectedRoute><Booking /></ProtectedRoute>}
@@ -93,7 +99,7 @@ export default function App() {
           <Route path="analytics" element={<AdminAnalytics />} />
           <Route path="counsellors" element={<AdminCounsellors />} />
           <Route path="blogs" element={<AdminModeration kind="blogs" />} />
-          <Route path="events" element={<AdminModeration kind="events" />} />
+          <Route path="events" element={<AdminEvents />} />
           <Route path="appointments" element={<AdminAppointments />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="lookups" element={<AdminLookups />} />
@@ -101,7 +107,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<p className="center-note">Page not found.</p>} />
       </Routes>
-      <SiteFooter />
+      {!isAdmin && <SiteFooter />}
     </>
   );
 }
