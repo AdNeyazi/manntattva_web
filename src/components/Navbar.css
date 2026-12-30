@@ -44,6 +44,14 @@
   background: transparent;
 }
 
+.navbar-logo--auth {
+  width: auto;
+  height: 88px;
+  max-width: min(120px, 28vw);
+  object-fit: contain;
+  object-position: center;
+}
+
 .nav .logo-image {
   display: block;
   width: auto;
@@ -325,6 +333,12 @@
     width: min(120px, 42vw);
     height: 60px;
     max-width: min(120px, 42vw);
+  }
+
+  .navbar-logo--auth {
+    width: auto;
+    height: 72px;
+    max-width: min(100px, 26vw);
   }
 }
 

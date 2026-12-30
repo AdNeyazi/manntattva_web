@@ -50,6 +50,7 @@ function ScrollToHash() {
 export default function App() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin");
+  const hideFooter = isAdmin || pathname === "/login";
 
   return (
     <>
@@ -107,7 +108,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<p className="center-note">Page not found.</p>} />
       </Routes>
-      {!isAdmin && <SiteFooter />}
+      {!hideFooter && <SiteFooter />}
     </>
   );
 }
