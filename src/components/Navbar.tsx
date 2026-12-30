@@ -5,6 +5,9 @@ import "./Navbar.css";
 
 const DARK_OVERLAY = ["/login", "/signup"];
 
+const LOGO_DEFAULT = "/manntatva_logo_transparent.png";
+const LOGO_AUTH = "/manntattva-logo-transparent.png";
+
 const MAIN_LINKS = [
   { to: "/#about", label: "About", match: null },
   { to: "/counsellors", label: "Counsellors", match: "/counsellors" },
@@ -61,10 +64,10 @@ export default function Navbar() {
     <header className={navClass}>
       <div className="nav-inner">
         <Link className="logo" to="/" onClick={() => setMenuOpen(false)}>
-        <img
-            src="/manntatva_logo_transparent.png"
+          <img
+            src={dark ? LOGO_AUTH : LOGO_DEFAULT}
             alt="Manntattva"
-            className="navbar-logo"
+            className={`navbar-logo${dark ? " navbar-logo--auth" : ""}`}
           />
         </Link>
 

@@ -107,7 +107,7 @@ export default function EventDetail() {
               <li>
                 <span className="event-detail-highlights__label">Format</span>
                 <strong>{mode}</strong>
-                <small>{event.location || (event.meeting_url ? "Online session" : "Details from your host")}</small>
+                <small>{event.location || (event.mode === "online" ? "Online session" : "Details from your host")}</small>
               </li>
               <li>
                 <span className="event-detail-highlights__label">Fee</span>
